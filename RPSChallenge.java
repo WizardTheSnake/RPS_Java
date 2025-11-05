@@ -9,7 +9,7 @@ public class RPSChallenge {
     private static final int BREAK_BETWEEN_ROUNDS_MS = 2000; // fixed 2s pause between rounds
 
     // ascii hands (simple, consistent width)
-    private static final String[] HANDS = new String[]{
+    private static final String[] HANDS = new String[] {
         "rock:\n" +
         "    _______\n" +
         "---'   ____)\n" +
@@ -33,7 +33,7 @@ public class RPSChallenge {
         "---.__(___)\n"
     };
 
-    private static final String[] GOALS = new String[]{"win", "lose", "draw"};
+    private static final String[] GOALS = new String[] { "win", "lose", "draw" };
 
     public static void main(String[] args) {
         // single scanner instance for the process
@@ -70,44 +70,49 @@ public class RPSChallenge {
                 Integer parsed = tryParseInt(input.trim());
                 if (parsed == null) {
                     System.out.println("invalid input");
-                    // still respect total round duration and the fixed break below
-                    finishRoundDelay(elapsed);
-                    round++;
-                    continue;
-                }
-
-                int val = parsed;
-                if (val == 0) {
-                    System.out.println("bye");
-                    break;
-                }
-                if (val < 1 || val > 3) {
-                    System.out.println("invalid choice");
-                    finishRoundDelay(elapsed);
-                    round++;
-                    continue;
-                }
-
-                int playerMove = val - 1;
-                boolean ok;
-                if (goal == 0) {          // must win
-                    ok = doesWin(playerMove, gameMove);
-                } else if (goal == 1) {   // must lose
-                    ok = doesWin(gameMove, playerMove);
-                } else {                  // must draw
-                    ok = playerMove == gameMove;
-                }
-
-                if (ok) {
-                    System.out.println("good choice");
+                    // ensure full round time then pause and ask to continue below
                 } else {
-                    System.out.println("not correct this time");
+                    int val = parsed;
+                    if (val == 0) {
+                        System.out.println("bye");
+                        break;
+                    }
+                    if (val < 1 || val > 3) {
+                        System.out.println("invalid choice");
+                    } else {
+                        int playerMove = val - 1;
+                        boolean ok;
+                        if (goal == 0) {          // must win
+                            ok = doesWin(playerMove, gameMove);
+                        } else if (goal == 1) {   // must lose
+                            ok = doesWin(gameMove, playerMove);
+                        } else {                  // must draw
+                            ok = playerMove == gameMove;
+                        }
+
+                        if (ok) {
+                            System.out.println("good choice");
+                        } else {
+                            System.out.println("not correct this time");
+                        }
+                    }
                 }
             }
 
-            // make sure each round lasts at least the full input window,
-            // then always pause a fixed amount between rounds
+            // ensure the round consumes the full input window,
+            // then always add a fixed break
             finishRoundDelay(elapsed);
+
+            // ask user to explicitly continue or quit
+            System.out.print("press enter to go to next round, or type 0 and press enter to quit: ");
+            String cont = scanner.nextLine().trim();
+            if (cont.equals("0")) {
+                System.out.println("bye");
+                break;
+            }
+
+            // next round
+            System.out.println();
             round++;
         }
 
